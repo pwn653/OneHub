@@ -8,4 +8,5 @@ return {
 	{ Name = "Steal A Pet And Ride It", State = "working" },
 	{ Name = "Jujutsu Shenanigans", State = "working" },
 	{ Name = "Rivals", State = "working"},
+	{ Name = "Bee swarm simulator", State = "working"},
 }

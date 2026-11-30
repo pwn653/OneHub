@@ -5,10 +5,10 @@
 
 local GAMES = {
 	{
-		Name = "Blox Fruits",
-		Ids = { 2753915549, 85211729168715, 79091703265657, 4442272183, 7449423635, 100117331123089 },
-		Url = "https://api.luarmor.net/files/v4/loaders/b8cc4d20093305b26fb0e500137d8036.lua",
-		Key = false,
+		Name = "Bee Swarm Simulator",
+		Ids = { 1537690962},
+		Url = "https://api.luarmor.net/files/v4/loaders/d7731d5909916b293e8662b3601a328e.lua",
+		Key = true,
 	},
 	{
 		Name = "Throw Food For Pets",

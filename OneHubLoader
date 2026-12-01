@@ -32,13 +32,13 @@ local GAMES = {
 		Name = "Steal A Pet And Ride It",
 		Ids = { 95168737547508 },
 		Url = "https://api.luarmor.net/files/v4/loaders/a7d4823ee62a02c4db8643987cc11914.lua",
-		Key = false,
+		Key = true,
 	},
 	{
 		Name = "Jujutsu Shenanigans",
 		Ids = { 9391468976 },
 		Url = "https://api.luarmor.net/files/v4/loaders/7f9449a8b4767ee767aa4e6030c66cff.lua",
-		Key = false,
+		Key = true,
 	},
 	{
 		Name = "Anime Adventures",

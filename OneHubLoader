@@ -6,10 +6,16 @@
 local GAMES = {
 	{
 		Name = "Onehub Loader 1",
-		Ids = { 1537690962, 120219252362013, 114326934417838, 4520749081, 6381829480, 15759515082, 95168737547508, 9391468976, 8304191830, 3183403065, 6035872082, 117398147513099, 17625359962},
+		Ids = {114326934417838, 4520749081, 6381829480, 15759515082, 95168737547508,3183403065, 6035872082},
 		Url = "https://api.luarmor.net/files/v4/loaders/3346aae9dfdbbe443c42fedb3f4cf8fb.lua",
 		Key = true,
 	},
+    {
+     Name = "Onehub Loader 2",
+     Ids = {1537690962, 120219252362013, 9391468976,  8304191830, 117398147513099, 17625359962},
+     Url = "https://api.luarmor.net/files/v4/loaders/0d0e8bb41b36fd09663902eedb835113.lua",
+     Key = true,
+    },
 }
 
 loadstring(game:HttpGet("https://raw.githubusercontent.com/pwn653/OneHub/refs/heads/main/OneHubMain.lua"))(GAMES)

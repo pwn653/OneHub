@@ -19,7 +19,7 @@ local GAMES = {
 
    {
     Name = "Onehub Loader 3",
-    Ids = {4658598196, 10776692342},
+    Ids = {4658598196, 10776692342, 14916516914, 13379349730, 14012874501, 13379208636},
     Url = "https://api.luarmor.net/files/v4/loaders/0211690044c43bb2cebf0da1ff466d62.lua",
     Key = true,
    },

@@ -41,15 +41,15 @@ end
 local current
 
 for _, g in ipairs(GAMES)do
-    for _, id in ipairs(g.Ids)do
-        if game.PlaceId == id then
+    for _, id in ipairs(g.Ids or {})do
+        if game.PlaceId == id or game.GameId == id then
             current = g
 
             break
         end
     end
     for _, id in ipairs(g.GameIds or {})do
-        if game.GameId == id then
+        if game.PlaceId == id or game.GameId == id then
             current = g
 
             break

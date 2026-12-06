@@ -1548,7 +1548,7 @@ if current.Key then
         elseif tostring(w):find('another device', 1, true) then
             notify(
 [[Your Premium key is locked to another device. Reset HWID in our Discord.]], 10)
-        else
+        elseif tostring(w):find('expired', 1, true) or tostring(w):find('banned', 1, true) then
             forgetPremium()
         end
     end

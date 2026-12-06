@@ -130,7 +130,7 @@ local function savedKey()
         end
     end)
 
-    local c = clean(k) -- xl
+    local c = clean(k) -- xle
 
     if k and k ~= '' and not c then
         forgetKey()

@@ -130,7 +130,7 @@ local function savedKey()
         end
     end)
 
-    local c = clean(k) -- xl
+    local c = clean(k)
 
     if k and k ~= '' and not c then
         forgetKey()
@@ -1512,6 +1512,52 @@ local function keyWindow(firstMessage)
     return result, resultVerified
 end
 
+if not current.Key then
+    local redeemed = false
+
+    pcall(function()
+        redeemed = getgenv().OneHubRedeem == true
+        getgenv().OneHubRedeem = nil
+    end)
+
+    local pasted = pastedKey()
+    local use
+
+    if redeemed and pasted then
+        local ok, w, sure = checkKey(pasted)
+
+        if ok or sure == false then
+            use = pasted
+
+            savePremium(pasted)
+        else
+            notify('Key not redeemed: ' .. tostring(w), 10)
+        end
+    end
+    if not use then
+        local prem = premiumSaved()
+
+        if prem then
+            local ok, w, sure = checkKey(prem)
+
+            if ok or sure == false then
+                use = prem
+            elseif tostring(w):find('expired', 1, true) or tostring(w):find('banned', 1, true) then
+                forgetPremium()
+            end
+        end
+    end
+    if not use and pasted then
+        use = pasted
+    end
+    if use then
+        script_key = use
+
+        pcall(function()
+            getgenv().script_key = use
+        end)
+    end
+end
 if current.Key then
     local function dropPasted()
         pcall(function()

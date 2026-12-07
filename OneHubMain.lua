@@ -4,16 +4,16 @@ local PREMIUM_URL =
 local PREMIUM_PRICE = '$1.98'
 local PAYMENT_METHODS = {
     {
-        Badge = 'PP',
         Name = 'PayPal',
+        Short = 'PayPal',
     },
     {
-        Badge = 'CC',
         Name = 'Credit / debit card',
+        Short = 'Card',
     },
     {
-        Badge = 'BTC',
         Name = 'Crypto',
+        Short = 'Crypto',
     },
 }
 local HttpService = game:GetService('HttpService')
@@ -928,8 +928,11 @@ local function keyWindow(firstMessage)
 
     phone = phone or (UIS.TouchEnabled and (not UIS.MouseEnabled or math.min(vp.X, vp.Y) < 600))
 
-    local W = 440
-    local KEY_H, PREM_H = 544, 0
+    local W, H = 760, 448
+    local LW = 290
+    local RW = W - LW
+    local PAD = 28
+    local CW = RW - PAD * 2
     local dim = Instance.new('Frame')
 
     dim.Size = UDim2.fromScale(1, 1)
@@ -942,26 +945,32 @@ local function keyWindow(firstMessage)
 
     card.AnchorPoint = Vector2.new(0.5, 0.5)
     card.Position = UDim2.fromScale(0.5, 0.53)
-    card.Size = UDim2.new(0, W, 0, KEY_H)
-    card.BackgroundColor3 = hex('#111114')
+    card.Size = UDim2.new(0, W, 0, H)
+    card.BackgroundColor3 = hex('#14111d')
     card.BorderSizePixel = 0
     card.Active = true
     card.ClipsDescendants = true
     card.Parent = gui
 
-    corner(card, 16)
-    stroke(card, '#26262c')
+    corner(card, 18)
+    stroke(card, '#3d3560')
 
     local scale = Instance.new('UIScale')
 
     scale.Parent = card
 
-    local function fitFor(h)
-        return math.min(1, (vp.X - 16) / W, (vp.Y - 16) / h)
+    local function fit()
+        return math.min(1, (vp.X - 16) / W, (vp.Y - 16) / H)
     end
 
-    scale.Scale = fitFor(KEY_H) * 0.96
+    scale.Scale = fit() * 0.96
 
+    local function wrap(l)
+        l.TextWrapped = true
+        l.TextTruncate = Enum.TextTruncate.None
+
+        return l
+    end
     local function hover(b, base, over)
         if phone then
             return
@@ -994,108 +1003,189 @@ local function keyWindow(firstMessage)
         if r then
             corner(b, r)
         end
+
+        local st
+
         if line then
-            stroke(b, line)
+            st = stroke(b, line)
         end
 
-        return b
+        return b, st
     end
-    local function headerButton(parent, x, id, color)
-        local b = plainButton(parent, x, 14, 32, 32, nil, 8)
+    -- press feedback: the button shrinks a little while held
+    local function pressable(b)
+        local s = Instance.new('UIScale')
 
-        b.BackgroundColor3 = hex('#ededf0')
+        s.Parent = b
 
-        local i = icon(b, id, id == ICON.x and 14 or 16, color)
+        b.MouseButton1Down:Connect(function()
+            TweenService:Create(s, TweenInfo.new(0.08), {Scale = 0.97}):Play()
+        end)
+
+        local function up()
+            TweenService:Create(s, TweenInfo.new(0.12), {Scale = 1}):Play()
+        end
+
+        b.MouseButton1Up:Connect(up)
+        b.MouseLeave:Connect(up)
+
+        return s
+    end
+    -- glowing outline that brightens on hover
+    local function glow(b, color)
+        local st = stroke(b, color)
+
+        st.Thickness = 2
+        st.Transparency = 0.5
+
+        if not phone then
+            b.MouseEnter:Connect(function()
+                TweenService:Create(st, TweenInfo.new(0.15), {Transparency = 0.1}):Play()
+            end)
+            b.MouseLeave:Connect(function()
+                TweenService:Create(st, TweenInfo.new(0.2), {Transparency = 0.5}):Play()
+            end)
+        end
+
+        return st
+    end
+    local function iconButton(parent, x, y, id, color)
+        local b = plainButton(parent, x, y, 30, 30, '#1b1728', 8)
+        local i = icon(b, id, id == ICON.x and 13 or 15, color)
 
         i.AnchorPoint = Vector2.new(0.5, 0.5)
         i.Position = UDim2.fromScale(0.5, 0.5)
 
-        if not phone then
-            b.MouseEnter:Connect(function()
-                b.BackgroundTransparency = 0.93
-            end)
-            b.MouseLeave:Connect(function()
-                b.BackgroundTransparency = 1
-            end)
-        end
-
-        b.MouseButton1Click:Connect(function()
-            if id == ICON.x then
-                result = false
-            end
-        end)
+        hover(b, '#1b1728', '#2a2440')
 
         return b
     end
+
+    -- ------------------------------------------------------------ left side: brand, game, steps
+    local left = box(card, '#1b1530', 0, 0, LW, H, 18)
+
+    box(left, '#1b1530', LW - 20, 0, 20, H)
+
+    for gx = 26, LW - 2, 26 do
+        box(left, '#241c40', gx, 0, 1, H)
+    end
+    for gy = 26, H - 20, 26 do
+        box(left, '#241c40', 0, gy, LW, 1)
+    end
+
+    box(left, '#2f2750', LW - 1, 0, 1, H)
+
+    local logo = Instance.new('ImageLabel')
+
+    logo.Size = UDim2.new(0, 34, 0, 34)
+    logo.Position = UDim2.new(0, 26, 0, 26)
+    logo.BackgroundColor3 = hex('#7c3aed')
+    logo.BorderSizePixel = 0
+    logo.Image = 'rbxassetid://100519548765315'
+    logo.Parent = left
+
+    corner(logo, 10)
+
+    local logoGlow = stroke(logo, '#a78bfa')
+
+    logoGlow.Thickness = 2
+    logoGlow.Transparency = 0.6
+
+    text(left, 'One Hub', 14, '#f1eefb', 'Semi', 70, 26, LW - 96, 34)
+    text(left, 'Ready to load', 12, '#bdb6d3', 'Medium', 26, 84, LW - 52, 16)
+
+    local nameLabel = wrap(text(left, current.Name, #current.Name > 13 and 22 or 30, '#ffffff', 'Bold', 26, 102, LW - 52, 64))
+
+    nameLabel.TextYAlignment = Enum.TextYAlignment.Top
+
+    local stepText = {
+        'Join our Discord',
+        'Pick ' .. current.Name .. ' in the script channel',
+        'Paste your key on the right',
+    }
+    local stepDots, stepLabels = {}, {}
+
+    for i, t in stepText do
+        local y = 186 + (i - 1) * 46
+        local dot = text(left, tostring(i), 12, '#bdb6d3', 'Bold', 26, y, 24, 24, Enum.TextXAlignment.Center)
+
+        dot.BackgroundColor3 = hex('#2a1f45')
+        dot.BackgroundTransparency = 1
+
+        corner(dot, 'full')
+
+        local line = stroke(dot, '#4a3f78')
+
+        line.Thickness = 1.5
+        stepDots[i] = {
+            dot = dot,
+            line = line,
+        }
+        stepLabels[i] = wrap(text(left, t, 13, '#cfc8e4', 'Medium', 62, y - 6, LW - 62 - 22, 36))
+    end
+
+    -- steps before `now` are filled, `now` is highlighted, later ones are outlined
+    local function setStep(now)
+        for i = 1, #stepDots do
+            local d = stepDots[i]
+
+            if i < now then
+                d.dot.BackgroundTransparency = 0
+                d.dot.BackgroundColor3 = hex('#7c3aed')
+                d.dot.TextColor3 = hex('#ffffff')
+                d.line.Color = hex('#8b5cf6')
+                stepLabels[i].TextColor3 = hex('#cfc8e4')
+            elseif i == now then
+                d.dot.BackgroundTransparency = 0
+                d.dot.BackgroundColor3 = hex('#2a1f45')
+                d.dot.TextColor3 = hex('#e4dcff')
+                d.line.Color = hex('#8b5cf6')
+                stepLabels[i].TextColor3 = hex('#ffffff')
+            else
+                d.dot.BackgroundTransparency = 1
+                d.dot.TextColor3 = hex('#bdb6d3')
+                d.line.Color = hex('#4a3f78')
+                stepLabels[i].TextColor3 = hex('#cfc8e4')
+            end
+        end
+    end
+
+    text(left, 'You only do this once on this device.', 12, '#bdb6d3', 'Medium', 26, H - 38, LW - 52, 16)
+
+    -- ------------------------------------------------------------ right side: three pages
     local function page()
         local p = Instance.new('Frame')
 
         p.BackgroundTransparency = 1
-        p.Size = UDim2.fromScale(1, 1)
+        p.Position = UDim2.new(0, LW, 0, 0)
+        p.Size = UDim2.new(0, RW, 0, H)
         p.Parent = card
 
         return p
     end
 
+    -- key page
     local keyPage = page()
-    local logo = Instance.new('ImageLabel')
 
-    logo.Size = UDim2.new(0, 32, 0, 32)
-    logo.Position = UDim2.new(0, 18, 0, 14)
-    logo.BackgroundColor3 = hex('#7c3aed')
-    logo.BorderSizePixel = 0
-    logo.Image = 'rbxassetid://100519548765315'
-    logo.Parent = keyPage
+    text(keyPage, 'Get your free key', 22, '#f1eefb', 'Bold', PAD, 26, CW - 40, 26)
+    text(keyPage, 'It takes about a minute.', 13, '#bdb6d3', 'Medium', PAD, 58, CW, 16)
+    text(keyPage, 'Key', 12, '#bdb6d3', 'Medium', PAD, 96, CW, 16)
 
-    corner(logo, 9)
-    text(keyPage, 'One Hub', 14, '#ededf0', 'Semi', 62, 12, W - 120, 18)
-    text(keyPage, current.Name, 12, '#8b8b97', 'Medium', 62, 30, W - 120, 16)
-    headerButton(keyPage, W - 44, ICON.x, '#8b8b97')
-    box(keyPage, '#1f1f24', 0, 59, W, 1)
+    local field = box(keyPage, '#0c0a12', PAD, 118, CW, 46, 11)
+    local fieldLine = stroke(field, '#2f2750')
 
-    local CW = W - 44
+    fieldLine.Thickness = 1.5
 
-    text(keyPage, 'Get your free key', 20, '#ededf0', 'Bold', 22, 82, CW, 24)
-    text(keyPage, 'Takes a minute. You only do it once on this device.', 13, '#9a9aa6', 'Medium', 22, 112, CW, 16)
-
-    local steps = box(keyPage, '#16161a', 22, 146, CW, 122, 12, '#222228')
-    local stepText = {
-        'Join our Discord',
-        'Pick ' .. current.Name .. ' in the script channel',
-        'Paste your key below',
-    }
-
-    for i, t in stepText do
-        local y = (i - 1) * 41
-
-        if i > 1 then
-            box(steps, '#222228', 46, y - 1, CW - 46, 1)
-        end
-
-        local dot = text(steps, tostring(i), 11, '#c4b5fd', 'Bold', 14, y + 10, 20, 20, Enum.TextXAlignment.Center)
-
-        dot.BackgroundTransparency = 0
-        dot.BackgroundColor3 = hex('#2a2140')
-
-        corner(dot, 'full')
-        text(steps, t, 13, '#d4d4da', 'Medium', 46, y, CW - 58, 40)
-    end
-
-    text(keyPage, 'Key', 12, '#9a9aa6', 'Medium', 22, 286, CW, 16)
-
-    local field = box(keyPage, '#0d0d10', 22, 310, CW, 44, 10)
-    local fieldLine = stroke(field, '#2a2a31')
-
-    icon(field, ICON.key, 16, '#6b6b76', 12, 14)
+    icon(field, ICON.key, 16, '#a39db8', 13, 15)
 
     local input = Instance.new('TextBox')
 
-    input.Size = UDim2.new(1, -50, 1, 0)
-    input.Position = UDim2.new(0, 38, 0, 0)
+    input.Size = UDim2.new(1, -52, 1, 0)
+    input.Position = UDim2.new(0, 40, 0, 0)
     input.BackgroundTransparency = 1
-    input.TextColor3 = hex('#ededf0')
+    input.TextColor3 = hex('#f1eefb')
     input.PlaceholderText = 'Paste your key here'
-    input.PlaceholderColor3 = hex('#5c5c66')
+    input.PlaceholderColor3 = hex('#7d7694')
     input.Font = Enum.Font.Code
     input.TextSize = 13
     input.TextXAlignment = Enum.TextXAlignment.Left
@@ -1104,35 +1194,45 @@ local function keyWindow(firstMessage)
     input.Text = ''
     input.Parent = field
 
-    input.Focused:Connect(function()
-        fieldLine.Color = hex('#7c3aed')
-    end)
-
     local hasError = false
+    local accepted = false
+    local joinedDiscord = false
 
-    input.FocusLost:Connect(function()
-        fieldLine.Color = hex(hasError and '#7f2d2d' or '#2a2a31')
+    local function fieldColor(focused)
+        local c = accepted and '#22c55e' or hasError and '#b84a4a' or focused and '#8b5cf6' or '#2f2750'
+
+        TweenService:Create(fieldLine, TweenInfo.new(0.15), {
+            Color = hex(c),
+        }):Play()
+    end
+    local function refreshStep()
+        setStep(accepted and 4 or input.Text ~= '' and 3 or joinedDiscord and 2 or 1)
+    end
+
+    input.Focused:Connect(function()
+        fieldColor(true)
     end)
+    input.FocusLost:Connect(function()
+        fieldColor(false)
+    end)
+    input:GetPropertyChangedSignal('Text'):Connect(refreshStep)
 
-    local status = text(keyPage, '', 12, '#f87171', 'Medium', 22, 360, CW, 16)
+    local status = text(keyPage, '', 12, '#fca5a5', 'Medium', PAD, 170, CW, 16)
     local half = math.floor((CW - 10) / 2)
-    local join = plainButton(keyPage, 22, 386, half, 44, '#18181c', 10, '#2f2f37')
+    local join = plainButton(keyPage, PAD, 196, half, 46, '#1b1728', 11, '#3d3560')
 
-    hover(join, '#18181c', '#202026')
+    hover(join, '#1b1728', '#241d3a')
+    pressable(join)
 
     local jr = centredRow(join, 8)
 
-    rowIcon(jr, ICON.message, 16, '#ededf0', 1)
-    rowText(jr, 'Join Discord', 14, '#ededf0', 'Semi', 2)
+    rowIcon(jr, ICON.message, 16, '#f1eefb', 1)
+    rowText(jr, 'Join Discord', 14, '#f1eefb', 'Semi', 2)
 
-    local check = plainButton(keyPage, 22 + half + 10, 386, CW - half - 10, 44, '#7c3aed', 10)
-    local checkGlow = stroke(check, '#9b6bff')
+    local check = plainButton(keyPage, PAD + half + 10, 196, CW - half - 10, 46, '#7c3aed', 11)
+    local checkGlow = glow(check, '#a78bfa')
 
-    checkGlow.Transparency = 0.55
-
-    local checkScale = Instance.new('UIScale')
-
-    checkScale.Parent = check
+    pressable(check)
 
     local checkState = 'idle'
     local checkBase = '#7c3aed'
@@ -1145,22 +1245,12 @@ local function keyWindow(firstMessage)
         end)
         check.MouseLeave:Connect(function()
             check.BackgroundColor3 = hex(checkBase)
-            checkScale.Scale = 1
         end)
     end
 
-    check.MouseButton1Down:Connect(function()
-        if checkState == 'idle' then
-            checkScale.Scale = 0.97
-        end
-    end)
-    check.MouseButton1Up:Connect(function()
-        checkScale.Scale = 1
-    end)
-
     local cr = centredRow(check, 8)
     local checkIcon = rowIcon(cr, ICON.shield, 16, '#ffffff', 1)
-    local checkText = rowText(cr, 'Check Key', 14, '#ffffff', 'Semi', 2)
+    local checkText = rowText(cr, 'Check key', 15, '#ffffff', 'Bold', 2)
     local spin
 
     local function checkLook(state)
@@ -1177,185 +1267,208 @@ local function keyWindow(firstMessage)
         if state == 'busy' then
             checkBase = '#6d28d9'
             checkIcon.Image = ICON.loader
-            checkText.Text = 'Checking...'
+            checkText.Text = 'Checking'
             spin = game:GetService('RunService').RenderStepped:Connect(function(
                 dt
             )
                 checkIcon.Rotation = (checkIcon.Rotation + dt * 360) % 360
             end)
         elseif state == 'good' then
-            checkBase = '#16a34a'
+            checkBase = '#15803d'
             checkIcon.Image = ICON.check
             checkText.Text = 'Key accepted'
             checkGlow.Color = hex('#4ade80')
         else
             checkBase = '#7c3aed'
             checkIcon.Image = ICON.shield
-            checkText.Text = 'Check Key'
-            checkGlow.Color = hex('#9b6bff')
+            checkText.Text = 'Check key'
+            checkGlow.Color = hex('#a78bfa')
         end
 
         check.BackgroundColor3 = hex(checkBase)
     end
 
-    local orRow = box(keyPage, nil, 22, 448, CW, 14)
-    local orLabel = text(orRow, 'or skip the key with Premium', 11, '#8b8b97', 'Medium', 0, 0, CW, 14, Enum.TextXAlignment.Center)
-    local tw = 150
+    -- Premium offer on the key page
+    local offer = plainButton(keyPage, PAD, H - 22 - 68, CW, 68, '#1b1530', 14, '#4a3a8a')
 
-    pcall(function()
-        tw = orLabel.TextBounds.X
-    end)
+    hover(offer, '#1b1530', '#241a45')
+    pressable(offer)
 
-    if tw < 10 then
-        tw = 150
-    end
-
-    local side = math.floor((CW - tw - 20) / 2)
-
-    box(orRow, '#222228', 0, 7, side, 1)
-    box(orRow, '#222228', CW - side, 7, side, 1)
-    orLabel:GetPropertyChangedSignal('TextBounds'):Connect(function()
-        local w = orLabel.TextBounds.X
-
-        if w > 10 then
-            local s = math.floor((CW - w - 20) / 2)
-
-            for _, c in orRow:GetChildren()do
-                if c:IsA('Frame') then
-                    c.Size = UDim2.new(0, s, 0, 1)
-
-                    if c.Position.X.Offset > 0 then
-                        c.Position = UDim2.new(0, CW - s, 0, 7)
-                    end
-                end
-            end
-        end
-    end)
-
-    local skip = plainButton(keyPage, 22, 480, CW, 44, '#2a2a31', 10)
-
-    hover(skip, '#2a2a31', '#33333b')
-
-    local sr = centredRow(skip, 8)
-
-    rowText(sr, 'Skip', 14, '#d4d4da', 'Semi', 1)
-    rowIcon(sr, ICON.arrowRight, 14, '#d4d4da', 2)
-
-    local premPage = page()
-
-    premPage.Visible = false
-
-    local back = headerButton(premPage, 10, ICON.arrowLeft, '#b4b4be')
-
-    text(premPage, 'One Hub Premium', 14, '#ededf0', 'Semi', 50, 20, W - 110, 20)
-    headerButton(premPage, W - 44, ICON.x, '#8b8b97')
-    box(premPage, '#1f1f24', 0, 59, W, 1)
-
-    local banner = box(premPage, '#4c1d95', 22, 80, CW, 76, 12)
-
-    banner.ClipsDescendants = true
-
-    local ring = box(banner, nil, CW - 120, -60, 170, 170, 'full', '#6d3fc4')
-
-    ring.ZIndex = 1
-
-    local emblem = box(banner, '#7c3aed', 18, 16, 44, 44, 12, '#a78bfa')
-    local crown = icon(emblem, ICON.crown, 22, '#ffffff')
+    local emblem = box(offer, '#7c3aed', 14, 14, 40, 40, 11)
+    local crown = icon(emblem, ICON.crown, 20, '#ffffff')
 
     crown.AnchorPoint = Vector2.new(0.5, 0.5)
     crown.Position = UDim2.fromScale(0.5, 0.5)
 
     local priceW = PREMIUM_PRICE ~= '' and 70 or 0
 
-    text(banner, 'No key, every game', 16, '#ffffff', 'Bold', 76, 18, CW - 76 - 18 - priceW, 20)
-    text(banner, 'Skip key checkpoints and get new features first.', 12, '#ddd6fe', 'Medium', 76, 40, CW - 76 - 18 - priceW, 16)
+    text(offer, 'Skip the key with Premium', 14, '#f1eefb', 'Semi', 68, 15, CW - 68 - 14 - priceW, 18)
+    text(offer, 'No key in any game, and new features first', 12, '#bdb6d3', 'Medium', 68, 35, CW - 68 - 14 - priceW, 16)
 
     if PREMIUM_PRICE ~= '' then
-        text(banner, PREMIUM_PRICE, 18, '#ffffff', 'Bold', CW - 18 - priceW, 18, priceW, 22, Enum.TextXAlignment.Right)
-        text(banner, '7 days', 11, '#ddd6fe', 'Medium', CW - 18 - priceW, 40, priceW, 14, Enum.TextXAlignment.Right)
+        text(offer, PREMIUM_PRICE, 18, '#ffffff', 'Bold', CW - 14 - priceW, 13, priceW, 22, Enum.TextXAlignment.Right)
+        text(offer, '7 days', 12, '#bdb6d3', 'Medium', CW - 14 - priceW, 36, priceW, 16, Enum.TextXAlignment.Right)
     end
 
-    text(premPage, 'Pay with', 12, '#9a9aa6', 'Medium', 22, 172, CW, 16)
+    -- Premium page
+    local premPage = page()
 
-    local list = box(premPage, '#16161a', 22, 196, CW, #PAYMENT_METHODS * 48, 12, '#222228')
-    local note
+    premPage.Visible = false
+
+    local back = iconButton(premPage, PAD, 24, ICON.arrowLeft, '#bdb6d3')
+
+    text(premPage, 'One Hub Premium', 18, '#f1eefb', 'Bold', PAD + 40, 24, CW - 80, 30)
+
+    local priceRow = Instance.new('Frame')
+
+    priceRow.BackgroundTransparency = 1
+    priceRow.Position = UDim2.new(0, PAD, 0, 66)
+    priceRow.Size = UDim2.new(0, CW, 0, 48)
+    priceRow.Parent = premPage
+
+    local pl = Instance.new('UIListLayout')
+
+    pl.FillDirection = Enum.FillDirection.Horizontal
+    pl.VerticalAlignment = Enum.VerticalAlignment.Bottom
+    pl.SortOrder = Enum.SortOrder.LayoutOrder
+    pl.Padding = UDim.new(0, 10)
+    pl.Parent = priceRow
+
+    if PREMIUM_PRICE ~= '' then
+        rowText(priceRow, PREMIUM_PRICE, 40, '#ffffff', 'Bold', 1)
+        rowText(priceRow, 'for 7 days', 13, '#bdb6d3', 'Medium', 2)
+    else
+        rowText(priceRow, '7 days', 40, '#ffffff', 'Bold', 1)
+    end
+
+    local benefits = {
+        'No key, in every game',
+        'Premium features unlocked in the hub',
+        'New features before everyone else',
+    }
+
+    for i, t in benefits do
+        local y = 130 + (i - 1) * 29
+        local tick = box(premPage, '#7c3aed', PAD, y, 20, 20, 'full')
+        local ti = icon(tick, ICON.check, 11, '#ffffff')
+
+        ti.AnchorPoint = Vector2.new(0.5, 0.5)
+        ti.Position = UDim2.fromScale(0.5, 0.5)
+
+        text(premPage, t, 13, '#f1eefb', 'Medium', PAD + 30, y, CW - 30, 20)
+    end
+
+    text(premPage, 'Pay with', 12, '#bdb6d3', 'Medium', PAD, 224, CW, 16)
+
     local showQr
+    local picked = PAYMENT_METHODS[1]
+    local methodButtons = {}
+    local n = math.max(1, #PAYMENT_METHODS)
+    local mw = math.floor((CW - (n - 1) * 9) / n)
+    local goText
 
-    local function copied(how)
-        pcall(setclipboard, PREMIUM_URL)
-        showQr(how)
+    local function shortName(m)
+        return m and (m.Short or m.Name) or 'the store'
+    end
+    local function pickMethod(m)
+        picked = m
+
+        for _, e in methodButtons do
+            local on = e.method == m
+
+            e.button.BackgroundColor3 = hex(on and '#241a45' or '#14111d')
+            e.line.Color = hex(on and '#8b5cf6' or '#2f2750')
+        end
+
+        if goText then
+            goText.Text = 'Continue with ' .. shortName(m)
+        end
     end
 
     for i, m in PAYMENT_METHODS do
-        local y = (i - 1) * 48
+        local b, line = plainButton(premPage, PAD + (i - 1) * (mw + 9), 246, mw, 40, '#14111d', 10, '#2f2750')
 
-        if i > 1 then
-            box(list, '#222228', 0, y, CW, 1)
-        end
+        line.Thickness = 1.5
 
-        local row = plainButton(list, 0, y, CW, 48, nil)
+        local l = text(b, shortName(m), 13, '#f1eefb', 'Semi', 0, 0, mw, 40, Enum.TextXAlignment.Center)
 
-        row.BackgroundColor3 = hex('#1c1c21')
+        l.Size = UDim2.fromScale(1, 1)
 
-        local badge = text(row, m.Badge, 11, '#c8c8d0', 'Bold', 14, 9, 30, 30, Enum.TextXAlignment.Center)
+        pressable(b)
 
-        badge.BackgroundTransparency = 0
-        badge.BackgroundColor3 = hex('#222228')
+        methodButtons[#methodButtons + 1] = {
+            method = m,
+            button = b,
+            line = line,
+        }
 
-        corner(badge, 8)
-        text(row, m.Name, 13, '#ededf0', 'Semi', 56, 0, CW - 96, 48)
-        icon(row, ICON.chevron, 14, '#6b6b76', CW - 28, 17)
-        row.MouseButton1Click:Connect(function()
-            copied(m.Name)
+        b.MouseButton1Click:Connect(function()
+            pickMethod(m)
         end)
-
-        if not phone then
-            row.MouseEnter:Connect(function()
-                row.BackgroundTransparency = 0
-            end)
-            row.MouseLeave:Connect(function()
-                row.BackgroundTransparency = 1
-            end)
-        end
     end
 
-    local by = 196 + #PAYMENT_METHODS * 48 + 16
-    local copyBtn = plainButton(premPage, 22, by, CW, 44, '#7c3aed', 10)
+    local go = plainButton(premPage, PAD, H - 22 - 24 - 46, CW, 46, '#7c3aed', 12)
 
-    hover(copyBtn, '#7c3aed', '#8b5cf6')
+    glow(go, '#a78bfa')
+    hover(go, '#7c3aed', '#8b5cf6')
+    pressable(go)
 
-    local tr = centredRow(copyBtn, 8)
+    local gr = centredRow(go, 8)
 
-    rowText(tr, 'Take me there', 14, '#ffffff', 'Semi', 1)
-    rowIcon(tr, ICON.external, 15, '#ffffff', 2)
+    goText = rowText(gr, 'Continue', 16, '#ffffff', 'Bold', 1)
 
-    note = text(premPage, 
-[[Opens a code to scan with your phone. Your key arrives right after paying.]], 11, '#8b8b97', 'Medium', 22, by + 52, CW, 14, Enum.TextXAlignment.Center)
-    PREM_H = by + 52 + 14 + 20
+    rowIcon(gr, ICON.arrowRight, 15, '#ffffff', 2)
+    pickMethod(picked)
+    text(premPage, 
+[[Opens a code to scan with your phone. Your key arrives right after paying.]], 11, '#bdb6d3', 'Medium', PAD, H - 22 - 16, CW, 16, Enum.TextXAlignment.Center)
 
-    copyBtn.MouseButton1Click:Connect(function()
-        copied(nil)
+    go.MouseButton1Click:Connect(function()
+        pcall(setclipboard, PREMIUM_URL)
+        showQr(picked)
     end)
 
+    -- pay page
     local qrPage = page()
 
     qrPage.Visible = false
 
-    local qrBack = headerButton(qrPage, 10, ICON.arrowLeft, '#b4b4be')
+    local qrBack = iconButton(qrPage, PAD, 24, ICON.arrowLeft, '#bdb6d3')
+    local qrTitle = text(qrPage, 'Scan to pay', 18, '#f1eefb', 'Bold', PAD + 40, 24, CW - 80, 30)
+    local QR_BOX = 204
+    local qrCard = box(qrPage, '#ffffff', PAD, 84, QR_BOX, QR_BOX, 14)
+    local qrGlow = stroke(qrCard, '#8b5cf6')
 
-    text(qrPage, 'Scan to pay', 14, '#ededf0', 'Semi', 50, 20, W - 110, 20)
-    headerButton(qrPage, W - 44, ICON.x, '#8b8b97')
-    box(qrPage, '#1f1f24', 0, 59, W, 1)
+    qrGlow.Thickness = 3
+    qrGlow.Transparency = 0.55
 
-    local QR_BOX = 228
-    local qrCard = box(qrPage, '#ffffff', math.floor((W - QR_BOX) / 2), 80, QR_BOX, QR_BOX, 12)
-    local qrHow = text(qrPage, '', 13, '#ededf0', 'Semi', 22, 80 + QR_BOX + 16, CW, 18, Enum.TextXAlignment.Center)
+    local sx = PAD + QR_BOX + 24
+    local sw = CW - QR_BOX - 24
+    local paySteps = {
+        'Point your phone camera at the code',
+        PREMIUM_PRICE ~= '' and ('Pay ' .. PREMIUM_PRICE .. ' on the store page') or 'Pay on the store page',
+        'Paste the key you get into the loader',
+    }
 
-    text(qrPage, 'Point your phone camera at the code to open the store.', 12, '#9a9aa6', 'Medium', 22, 80 + QR_BOX + 38, CW, 16, Enum.TextXAlignment.Center)
+    for i, t in paySteps do
+        local y = 90 + (i - 1) * 44
 
-    local qrCopied = text(qrPage, 
-[[The link is also copied, paste it in a browser on this device.]], 11, '#4ade80', 'Medium', 22, 80 + QR_BOX + 60, CW, 14, Enum.TextXAlignment.Center)
-    local QR_H = 80 + QR_BOX + 60 + 14 + 22
+        text(qrPage, tostring(i), 14, '#a78bfa', 'Bold', sx, y, 14, 36)
+        wrap(text(qrPage, t, 13, '#f1eefb', 'Medium', sx + 22, y, sw - 22, 36))
+    end
+
+    local copiedNote = box(qrPage, '#16261b', sx, 232, sw, 56, 10)
+
+    wrap(text(copiedNote, 'The link is also copied. Paste it in a browser on this device.', 12, '#a7f3c0', 'Medium', 12, 8, sw - 24, 40))
+
+    local haveKey = plainButton(qrPage, PAD, H - 22 - 44, CW, 44, '#1b1728', 11, '#3d3560')
+
+    hover(haveKey, '#1b1728', '#241d3a')
+    pressable(haveKey)
+
+    local hl = text(haveKey, 'I have my key', 14, '#f1eefb', 'Semi', 0, 0, CW, 44, Enum.TextXAlignment.Center)
+
+    hl.Size = UDim2.fromScale(1, 1)
+
     local qrDrawn = false
 
     local function drawQr()
@@ -1392,26 +1505,37 @@ local function keyWindow(firstMessage)
             end
         end
     end
+
+    -- the page slides in from the right
+    local pages = {
+        key = keyPage,
+        prem = premPage,
+        qr = qrPage,
+    }
+
     local function show(which)
-        keyPage.Visible = which == 'key'
-        premPage.Visible = which == 'prem'
-        qrPage.Visible = which == 'qr'
+        for name, p in pages do
+            p.Visible = name == which
+        end
 
-        local h = which == 'prem' and PREM_H or which == 'qr' and QR_H or KEY_H
+        local p = pages[which]
 
-        card.Size = UDim2.new(0, W, 0, h)
-        scale.Scale = fitFor(h)
+        p.Position = UDim2.new(0, LW + 16, 0, 0)
+
+        TweenService:Create(p, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+            Position = UDim2.new(0, LW, 0, 0),
+        }):Play()
     end
 
-    showQr = function(how)
+    showQr = function(m)
         drawQr()
 
-        qrHow.Text = how and ('Pay with ' .. how) or 'One Hub Premium'
+        qrTitle.Text = m and ('Scan to pay with ' .. shortName(m)) or 'Scan to pay'
 
         show('qr')
     end
 
-    skip.MouseButton1Click:Connect(function()
+    offer.MouseButton1Click:Connect(function()
         show('prem')
     end)
     back.MouseButton1Click:Connect(function()
@@ -1420,6 +1544,20 @@ local function keyWindow(firstMessage)
     qrBack.MouseButton1Click:Connect(function()
         show('prem')
     end)
+    haveKey.MouseButton1Click:Connect(function()
+        show('key')
+    end)
+
+    -- close, on top of every page
+    local close = iconButton(card, W - 50, 20, ICON.x, '#bdb6d3')
+
+    close.ZIndex = 5
+
+    close.MouseButton1Click:Connect(function()
+        result = false
+    end)
+
+    setStep(1)
 
     local open = TweenInfo.new(0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 
@@ -1428,14 +1566,15 @@ local function keyWindow(firstMessage)
         Position = UDim2.fromScale(0.5, 0.5),
     }):Play()
     TweenService:Create(scale, open, {
-        Scale = fitFor(KEY_H),
+        Scale = fit(),
     }):Play()
 
     local function setStatus(t, good)
         status.Text = t or ''
-        status.TextColor3 = hex(good and '#4ade80' or '#f87171')
+        status.TextColor3 = hex(good and '#86efac' or '#fca5a5')
         hasError = (t or '') ~= '' and not good
-        fieldLine.Color = hex(hasError and '#7f2d2d' or '#2a2a31')
+
+        fieldColor(false)
     end
 
     if firstMessage then
@@ -1444,6 +1583,10 @@ local function keyWindow(firstMessage)
 
     join.MouseButton1Click:Connect(function()
         joinDiscord()
+
+        joinedDiscord = true
+
+        refreshStep()
         setStatus('Discord link copied! It should open in your Discord app.', true)
     end)
 
@@ -1485,8 +1628,10 @@ local function keyWindow(firstMessage)
         end
         if ok then
             input.Text = k
+            accepted = true
 
             checkLook('good')
+            refreshStep()
             setStatus('Key accepted! Loading...', true)
 
             result = k
